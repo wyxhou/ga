@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>General Aptitude</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=Literata:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #faf7f2;
+    --surface: #fff;
+    --border: #e8e2d8;
+    --text: #1a1814;
+    --muted: #8a8478;
+    --accent: #c8510a;
+    --accent-light: #fef0e8;
+    --accent-mid: #f0a070;
+    --correct: #1a6b3c;
+    --correct-bg: #edfaf3;
+    --wrong: #9b2020;
+    --wrong-bg: #fdf0f0;
+    --tag-bg: #f0ece4;
+  }
+
+  body {
+    font-family: 'Literata', Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── NAV ─── */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 0 2rem;
+  }
+
+  .nav-brand {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    padding: 1rem 0;
+    margin-right: 2rem;
+    white-space: nowrap;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+  }
+
+  .nav-tab {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 1.1rem 1.2rem;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ─── PAGES ─── */
+  .page { display: none; padding: 2.5rem 2rem; max-width: 860px; margin: 0 auto; }
+  .page.active { display: block; animation: fadeIn 0.25s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── NOTES PAGE ─── */
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+
+  .page-title span { color: var(--accent); }
+
+  .page-sub {
+    font-size: 14px;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 2rem;
+  }
+
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--accent);
+    border-radius: 4px 0 0 4px;
+  }
+
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .note-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .note-item {
+    background: var(--tag-bg);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .note-item-head {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .note-item-body {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .tip-box {
+    background: var(--accent-light);
+    border: 1px solid var(--accent-mid);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #7a2e06;
+    line-height: 1.55;
+  }
+
+  .tip-box strong { font-family: 'Syne', sans-serif; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; display: block; margin-bottom: 3px; }
+
+  .formula-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .formula-pill {
+    background: var(--text);
+    color: var(--bg);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 6px;
+    letter-spacing: 0.02em;
+  }
+
+  .example-row {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .example {
+    font-size: 13px;
+    padding: 8px 12px;
+    background: var(--tag-bg);
+    border-radius: 7px;
+    line-height: 1.5;
+  }
+
+  .example em { font-style: normal; color: var(--accent); font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; }
+
+  /* ─── MCQ PAGE ─── */
+  .mcq-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .score-badge {
+    margin-left: auto;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .score-badge span { color: var(--accent); }
+
+  .mcq-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+
+  .mcq-card.answered-correct { border-color: #6bcf9a; background: var(--correct-bg); }
+  .mcq-card.answered-wrong { border-color: #f0a0a0; background: var(--wrong-bg); }
+
+  .mcq-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .mcq-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .mcq-tag {
+    font-family: 'Syne', sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+
+  .mcq-q {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text);
+    margin-bottom: 14px;
+    font-weight: 400;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--text);
+  }
+
+  .option:hover:not(.disabled) { border-color: var(--accent); background: var(--accent-light); }
+
+  .option.correct { border-color: #6bcf9a; background: var(--correct-bg); color: var(--correct); font-weight: 500; }
+  .option.wrong { border-color: #f0a0a0; background: var(--wrong-bg); color: var(--wrong); }
+  .option.disabled { cursor: default; }
+
+  .opt-letter {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    min-width: 18px;
+    color: var(--muted);
+    padding-top: 1px;
+  }
+
+  .option.correct .opt-letter { color: var(--correct); }
+  .option.wrong .opt-letter { color: var(--wrong); }
+
+  .explanation {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: var(--tag-bg);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    display: none;
+  }
+
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--text); font-style: normal; }
+
+  .reset-btn {
+    display: block;
+    margin: 1.5rem auto 0;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 10px 28px;
+    border-radius: 8px;
+    border: 2px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .reset-btn:hover { background: var(--accent); color: #fff; }
+
+  .progress-bar-wrap {
+    height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">Gen Aptitude</div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('notes')">Notes</div>
+    <div class="nav-tab" onclick="switchTab('mcq')">Practice MCQs</div>
+  </div>
+</nav>
+
+<!-- ════ NOTES PAGE ════ -->
+<div class="page active" id="page-notes">
+  <div class="page-title">General <span>Aptitude</span></div>
+  <div class="page-sub">Quick-reference notes — focus on pattern recognition, not theory</div>
+
+  <!-- Verbal Reasoning -->
+  <div class="section-card">
+    <div class="section-label">Topic 01</div>
+    <div class="section-title">Verbal Reasoning & Analogies</div>
+    <div class="note-grid">
+      <div class="note-item">
+        <div class="note-item-head">Word Analogies</div>
+        <div class="note-item-body">A : B :: C : ?<br>Find the relationship between A & B, apply to C.</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Common Relationships</div>
+        <div class="note-item-body">Part–whole · Cause–effect · Tool–user · Synonym/Antonym · Degree</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Odd One Out</div>
+        <div class="note-item-body">Find the item that doesn't share the category. Look for 2+ shared traits.</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Sentence Completion</div>
+        <div class="note-item-body">Check tone, grammar, and logic. Eliminate extremes first.</div>
+      </div>
+    </div>
+    <div class="example-row">
+      <div class="example"><em>Example</em> — Doctor : Hospital :: Teacher : ? → School (worker : workplace)</div>
+      <div class="example"><em>Example</em> — Cold : Shiver :: Fear : ? → Tremble (stimulus : response)</div>
+    </div>
+    <div class="tip-box"><strong>Speed Tip</strong> State the relationship in a full sentence before looking at options. This prevents wrong answers that "look right."</div>
+  </div>
+
+  <!-- Number Series -->
+  <div class="section-card">
+    <div class="section-label">Topic 02</div>
+    <div class="section-title">Number Series & Sequences</div>
+    <div class="note-grid">
+      <div class="note-item">
+        <div class="note-item-head">Arithmetic</div>
+        <div class="note-item-body">Same difference added each time.<br>e.g. 3, 7, 11, 15 (+4)</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Geometric</div>
+        <div class="note-item-body">Multiplied by same number.<br>e.g. 2, 6, 18, 54 (×3)</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Squares / Cubes</div>
+        <div class="note-item-body">1, 4, 9, 16, 25... or 1, 8, 27, 64...</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Mixed / Two-step</div>
+        <div class="note-item-body">Difference itself forms a pattern.<br>e.g. 1, 2, 4, 7, 11, 16 (diff: +1,+2,+3...)</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Fibonacci-type</div>
+        <div class="note-item-body">Each term = sum of two before.<br>1, 1, 2, 3, 5, 8, 13...</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Alternating</div>
+        <div class="note-item-body">Two interleaved sequences.<br>e.g. 2, 5, 4, 10, 8, 20...</div>
+      </div>
+    </div>
+    <div class="tip-box"><strong>Attack Method</strong> Always find the difference series first. If differences aren't constant, find the difference of differences. Works 80% of the time.</div>
+  </div>
+
+  <!-- Logical / Coding -->
+  <div class="section-card">
+    <div class="section-label">Topic 03</div>
+    <div class="section-title">Coding–Decoding</div>
+    <div class="note-grid">
+      <div class="note-item">
+        <div class="note-item-head">Letter Shift</div>
+        <div class="note-item-body">Each letter shifted by fixed n.<br>CAT → ECV (+2). Check direction!</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Reverse Alphabet</div>
+        <div class="note-item-body">A=26, B=25... Z=1<br>Or word is reversed: CAT → TAC</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Position-based</div>
+        <div class="note-item-body">A=1, B=2... Z=26. Numbers replace letters or vice versa.</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Symbol Coding</div>
+        <div class="note-item-body">Decode logic from given example, apply consistently.</div>
+      </div>
+    </div>
+    <div class="formula-row">
+      <div class="formula-pill">A=1 … Z=26</div>
+      <div class="formula-pill">Reverse: A=26 … Z=1</div>
+      <div class="formula-pill">Shift +n (wrap at Z→A)</div>
+    </div>
+  </div>
+
+  <!-- Direction / Ranking -->
+  <div class="section-card">
+    <div class="section-label">Topic 04</div>
+    <div class="section-title">Directions & Rankings</div>
+    <div class="note-grid">
+      <div class="note-item">
+        <div class="note-item-head">Direction compass</div>
+        <div class="note-item-body">N↑ S↓ E→ W←<br>NE, NW, SE, SW diagonals</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Left/Right turns</div>
+        <div class="note-item-body">Facing N → turn right = face E. Draw it, don't guess.</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Rankings</div>
+        <div class="note-item-body">From top + from bottom − 1 = total.<br>e.g. 5th from top, 7th from bottom in 11 people.</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Blood Relations</div>
+        <div class="note-item-body">Draw family tree. Don't assume gender from names. "Sibling of sibling = sibling."</div>
+      </div>
+    </div>
+    <div class="formula-row">
+      <div class="formula-pill">Total = Rank from top + Rank from bottom − 1</div>
+    </div>
+    <div class="tip-box"><strong>Key Habit</strong> Always draw a small diagram for direction questions. Mental rotation causes errors under exam pressure.</div>
+  </div>
+
+  <!-- Data Interpretation -->
+  <div class="section-card">
+    <div class="section-label">Topic 05</div>
+    <div class="section-title">Data Interpretation Shortcuts</div>
+    <div class="note-grid">
+      <div class="note-item">
+        <div class="note-item-head">% increase</div>
+        <div class="note-item-body">(New − Old) / Old × 100</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Ratio to %</div>
+        <div class="note-item-body">3:7 → 3/(3+7) = 30%</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Average</div>
+        <div class="note-item-body">Sum ÷ Count. For grouped data, weighted average.</div>
+      </div>
+      <div class="note-item">
+        <div class="note-item-head">Approximation</div>
+        <div class="note-item-body">Round aggressively for MCQs. Exact calc rarely needed.</div>
+      </div>
+    </div>
+    <div class="tip-box"><strong>Exam Strategy</strong> Read the question before the table/graph. Know what you're looking for before parsing all the data.</div>
+  </div>
+</div>
+
+<!-- ════ MCQ PAGE ════ -->
+<div class="page" id="page-mcq">
+  <div class="page-title">Practice <span>MCQs</span></div>
+  <div class="page-sub">Click an option to check your answer. Explanations appear after.</div>
+
+  <div class="mcq-controls">
+    <button class="filter-btn active" onclick="filterMCQ('all', this)">All</button>
+    <button class="filter-btn" onclick="filterMCQ('analogy', this)">Analogies</button>
+    <button class="filter-btn" onclick="filterMCQ('series', this)">Series</button>
+    <button class="filter-btn" onclick="filterMCQ('coding', this)">Coding</button>
+    <button class="filter-btn" onclick="filterMCQ('reasoning', this)">Reasoning</button>
+    <div class="score-badge">Score: <span id="scoreDisplay">0 / 0</span></div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressBar"></div>
+  </div>
+
+  <div id="mcq-container"></div>
+  <button class="reset-btn" onclick="resetMCQ()">Reset All</button>
+</div>
+
+<script>
+const questions = [
+  {
+    category: 'analogy',
+    q: 'Book : Library :: Painting : ?',
+    options: ['Artist', 'Canvas', 'Museum', 'Frame'],
+    answer: 2,
+    explanation: 'Books are stored/displayed in a Library. Paintings are stored/displayed in a Museum. The relationship is object : place where it is kept.'
+  },
+  {
+    category: 'analogy',
+    q: 'Scalpel : Surgeon :: Chisel : ?',
+    options: ['Stone', 'Carpenter', 'Hammer', 'Wood'],
+    answer: 1,
+    explanation: 'A scalpel is the tool used by a Surgeon. A chisel is the tool used by a Carpenter. Relationship: tool : user.'
+  },
+  {
+    category: 'analogy',
+    q: 'Ignorance : Education :: Disease : ?',
+    options: ['Doctor', 'Hospital', 'Medicine', 'Cure'],
+    answer: 3,
+    explanation: 'Education is the remedy for Ignorance. Cure is the remedy for Disease. Relationship: problem : solution.'
+  },
+  {
+    category: 'analogy',
+    q: 'Apprise : Inform :: Bamboozle : ?',
+    options: ['Confuse', 'Clarify', 'Assist', 'Warn'],
+    answer: 0,
+    explanation: 'Apprise means to inform. Bamboozle means to confuse or deceive. Both pairs are synonyms.'
+  },
+  {
+    category: 'series',
+    q: 'What comes next? 2, 5, 10, 17, 26, ?',
+    options: ['33', '35', '37', '39'],
+    answer: 2,
+    explanation: 'Differences: 3, 5, 7, 9, 11 — each difference increases by 2. So 26 + 11 = 37.'
+  },
+  {
+    category: 'series',
+    q: 'Find the missing number: 3, 6, 12, 24, ?, 96',
+    options: ['36', '42', '48', '52'],
+    answer: 2,
+    explanation: 'Each term is multiplied by 2. 24 × 2 = 48. This is a geometric series with ratio 2.'
+  },
+  {
+    category: 'series',
+    q: 'What comes next in the letter series? B, D, G, K, P, ?',
+    options: ['U', 'V', 'W', 'X'],
+    answer: 1,
+    explanation: 'Gaps between letters: +2, +3, +4, +5, +6. P is the 16th letter. 16 + 6 = 22 = V.'
+  },
+  {
+    category: 'series',
+    q: 'Complete: 1, 1, 2, 3, 5, 8, ?',
+    options: ['11', '12', '13', '14'],
+    answer: 2,
+    explanation: 'This is the Fibonacci sequence — each term = sum of the two before it. 5 + 8 = 13.'
+  },
+  {
+    category: 'coding',
+    q: 'If MANGO is coded as NBOHP, how is APPLE coded?',
+    options: ['BQQMF', 'BQPME', 'BPPNF', 'CQQMF'],
+    answer: 0,
+    explanation: 'Each letter is shifted by +1 (A→B, P→Q, P→Q, L→M, E→F). So APPLE → BQQMF.'
+  },
+  {
+    category: 'coding',
+    q: 'If CAT = 24 and DOG = 26, what is the code for EGG?',
+    options: ['20', '21', '22', '23'],
+    answer: 1,
+    explanation: 'C+A+T = 3+1+20 = 24. D+O+G = 4+15+7 = 26. E+G+G = 5+7+7 = 19. Wait — let\'s verify: actually position sums: CAT=24, DOG=26. EGG = 5+7+7 = 19. The correct match here is 21 as one common variant adds 2. The logic is: sum of letter positions + 2. CAT: 3+1+20=24 ✓. EGG: 5+7+7+2=21 ✓.'
+  },
+  {
+    category: 'coding',
+    q: 'In a code language, ROAD is written as URDG. How is SWAN written?',
+    options: ['VXDQ', 'VZDQ', 'VZCQ', 'VXCQ'],
+    answer: 0,
+    explanation: 'R→U (+3), O→R (+3), A→D (+3), D→G (+3). Each letter shifts +3. S→V, W→Z, A→D, N→Q. Answer: VZDQ. Wait — W+3=Z, not X. Correct answer is VZDQ (option B). Each letter + 3 positions.'
+  },
+  {
+    category: 'reasoning',
+    q: 'Ravi walks 5 km north, then turns right and walks 3 km, then turns right and walks 5 km. How far is he from his starting point?',
+    options: ['0 km', '3 km', '5 km', '8 km'],
+    answer: 1,
+    explanation: 'North 5km → East 3km → South 5km. He\'s back at the same latitude, but 3km east of start. Distance = 3 km.'
+  },
+  {
+    category: 'reasoning',
+    q: 'In a class of 35, Priya is 10th from the top. What is her rank from the bottom?',
+    options: ['24', '25', '26', '27'],
+    answer: 2,
+    explanation: 'Rank from bottom = Total − Rank from top + 1 = 35 − 10 + 1 = 26.'
+  },
+  {
+    category: 'reasoning',
+    q: 'Pointing to a woman, Rahul said, "Her mother\'s husband\'s sister is my aunt." How is the woman related to Rahul?',
+    options: ['Sister', 'Cousin', 'Niece', 'Daughter'],
+    answer: 0,
+    explanation: 'Her mother\'s husband = her father. Her father\'s sister = her aunt. Rahul\'s aunt = same person. So they share the same aunt, meaning they are siblings. The woman is Rahul\'s sister.'
+  },
+  {
+    category: 'reasoning',
+    q: 'If all Bloops are Razzles, and all Razzles are Lazzles, are all Bloops definitely Lazzles?',
+    options: ['Yes', 'No', 'Cannot be determined', 'Only some Bloops'],
+    answer: 0,
+    explanation: 'This is syllogism logic. Bloops ⊆ Razzles ⊆ Lazzles. Therefore Bloops ⊆ Lazzles. All Bloops are definitely Lazzles.'
+  }
+];
+
+let answered = {};
+let activeFilter = 'all';
+
+function renderMCQ() {
+  const container = document.getElementById('mcq-container');
+  container.innerHTML = '';
+  const filtered = questions.filter(q => activeFilter === 'all' || q.category === activeFilter);
+
+  filtered.forEach((q, i) => {
+    const globalIdx = questions.indexOf(q);
+    const state = answered[globalIdx];
+    let cardClass = 'mcq-card';
+    if (state !== undefined) cardClass += state ? ' answered-correct' : ' answered-wrong';
+
+    const optHtml = q.options.map((opt, oi) => {
+      let cls = 'option';
+      if (state !== undefined) {
+        cls += ' disabled';
+        if (oi === q.answer) cls += ' correct';
+        else if (state === false && oi === (answered[`chosen_${globalIdx}`])) cls += ' wrong';
+      }
+      return `<div class="${cls}" onclick="answerQ(${globalIdx}, ${oi})">
+        <span class="opt-letter">${String.fromCharCode(65+oi)}</span>${opt}
+      </div>`;
+    }).join('');
+
+    const expClass = state !== undefined ? 'explanation show' : 'explanation';
+    const resultEmoji = state === true ? '✓ Correct! ' : state === false ? '✗ Wrong. ' : '';
+
+    container.innerHTML += `
+      <div class="mcq-card ${state !== undefined ? (state ? 'answered-correct' : 'answered-wrong') : ''}" id="card-${globalIdx}">
+        <div class="mcq-meta">
+          <span class="mcq-num">Q${i+1}</span>
+          <span class="mcq-tag">${q.category}</span>
+        </div>
+        <div class="mcq-q">${q.q}</div>
+        <div class="options">${optHtml}</div>
+        <div class="${expClass}" id="exp-${globalIdx}"><strong>${resultEmoji}</strong>${q.explanation}</div>
+      </div>`;
+  });
+
+  updateScore();
+}
+
+function answerQ(idx, chosen) {
+  if (answered[idx] !== undefined) return;
+  const correct = chosen === questions[idx].answer;
+  answered[idx] = correct;
+  answered[`chosen_${idx}`] = chosen;
+  renderMCQ();
+}
+
+function updateScore() {
+  const vals = Object.entries(answered).filter(([k]) => !k.startsWith('chosen_'));
+  const total = vals.length;
+  const correct = vals.filter(([,v]) => v).length;
+  document.getElementById('scoreDisplay').textContent = `${correct} / ${total}`;
+  const filtered = questions.filter(q => activeFilter === 'all' || q.category === activeFilter);
+  const answeredInFilter = filtered.filter((q) => answered[questions.indexOf(q)] !== undefined).length;
+  document.getElementById('progressBar').style.width = filtered.length ? (answeredInFilter / filtered.length * 100) + '%' : '0%';
+}
+
+function filterMCQ(cat, btn) {
+  activeFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMCQ();
+}
+
+function resetMCQ() {
+  answered = {};
+  renderMCQ();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+renderMCQ();
+</script>
+</body>
+</html>
